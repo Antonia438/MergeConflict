@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: Level_03_RebaseCherryPick
+  m_EditorClassIdentifier: Assembly-CSharp:MergeConflict:LevelData
+  levelName: Nivel 3 - Rebase y Cherry-Pick
+  operation: 2
+  branchCurrent: release/v1.2
+  branchIncoming: hotfix/auth-token
+  maxIntegrity: 3
+  timeLimitSeconds: 120
+  files:
+  - fileName: AuthService.cs
+    conflicts:
+    - id: commit_a1b2c3d_token
+      currentCode: int tokenTTL = 60;
+      incomingCode: int tokenTTL = 900;
+      correctResolution: 2
+      requiredTokens: []
+      forbiddenTokens:
+      - <<<<<<<
+      - =======
+      - '>>>>>>>'
+      hint: El hotfix cherry-picked corrige la expiracion del token a 900s.
+      damageOnFail: 1
+    - id: commit_d4e5f6a_validate
+      currentCode: bool Verify(string t) { return CheckHash(t); }
+      incomingCode: bool Verify(string t) { return !IsExpired(t); }
+      correctResolution: 3
+      requiredTokens:
+      - CheckHash(t)
+      - '!IsExpired(t)'
+      forbiddenTokens:
+      - <<<<<<<
+      - =======
+      - '>>>>>>>'
+      hint: Tras el rebase, Verify debe validar CheckHash(t) y !IsExpired(t).
+      damageOnFail: 1
+  - fileName: SessionCache.cs
+    conflicts:
+    - id: rebase_cache_clear
+      currentCode: void Logout() { ClearLocal(); }
+      incomingCode: void Logout() { ClearLocal(); RevokeRemote(); }
+      correctResolution: 3
+      requiredTokens:
+      - ClearLocal();
+      - RevokeRemote();
+      forbiddenTokens:
+      - <<<<<<<
+      - =======
+      - '>>>>>>>'
+      hint: Mantiene ClearLocal(); y agrega RevokeRemote(); en Logout().
+      damageOnFail: 1
+  preSteps:
+  - git fetch origin
+  - git cherry-pick a1b2c3d
+  - git rebase main

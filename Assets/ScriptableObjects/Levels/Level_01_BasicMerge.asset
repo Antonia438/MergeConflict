@@ -1,0 +1,74 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7f30c5b710114543a2df5251abf4c4a, type: 3}
+  m_Name: Level_01_BasicMerge
+  m_EditorClassIdentifier: 
+  levelId: 
+  levelName: Nivel 1 - Tu Primer Merge
+  operation: 0
+  branchCurrent: main
+  branchIncoming: feature/salto
+  maxIntegrity: 3
+  timeLimitSeconds: 0
+  files:
+  - fileName: Jugador.cs
+    conflicts:
+    - id: n1_vida
+      currentCode: int vidaMaxima = 100;
+      incomingCode: int vidaMaxima = 9999; // prueba temporal
+      correctResolution: 1
+      requiredTokens: []
+      forbiddenTokens:
+      - <<<<<<<
+      - =======
+      - '>>>>>>>'
+      hint: HEAD tiene el valor real del juego (100). El otro es una prueba temporal.
+      damageOnFail: 1
+      dependsOn: []
+    - id: n1_velocidad
+      currentCode: 'int velocidad = 0; // bug: no se mueve'
+      incomingCode: 'int velocidad = 6; // fix: movimiento fluido'
+      correctResolution: 2
+      requiredTokens: []
+      forbiddenTokens:
+      - <<<<<<<
+      - =======
+      - '>>>>>>>'
+      hint: Tu rama tiene un bug (velocidad = 0). Acepta el arreglo de incoming.
+      damageOnFail: 1
+      dependsOn: []
+    - id: n1_salto
+      currentCode: fuerzaSalto = 8;
+      incomingCode: ReproducirSonido("salto");
+      correctResolution: 3
+      requiredTokens:
+      - fuerzaSalto=8;
+      - ReproducirSonido("salto");
+      forbiddenTokens:
+      - <<<<<<<
+      - =======
+      - '>>>>>>>'
+      hint: 'Necesitas ambas lineas: fuerzaSalto = 8; y ReproducirSonido("salto");.'
+      damageOnFail: 1
+      dependsOn: []
+  preSteps: []
+  tutorialLines:
+  - '// TUTORIAL: Vas a unir feature/salto dentro de main.'
+  - // <<<<<<< HEAD = tu codigo actual en main.
+  - // >>>>>>> incoming = cambios nuevos que vienen de feature.
+  - // ACEPTAR HEAD = conservas tu codigo.
+  - // ACEPTAR ENTRANTE = aceptas el cambio nuevo.
+  - // MERGE MANUAL = editas y pulsas de nuevo para confirmar.
+  freeHints: 1
+  graph:
+    branches: []
+    commits: []

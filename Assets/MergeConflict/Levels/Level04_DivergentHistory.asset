@@ -1,0 +1,184 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7f30c5b710114543a2df5251abf4c4a, type: 3}
+  m_Name: Level04_DivergentHistory
+  m_EditorClassIdentifier: 
+  levelId: lvl4_divergent
+  levelName: Nivel 4 - Historial Divergente
+  operation: 3
+  branchCurrent: main
+  branchIncoming: feature/inventario
+  maxIntegrity: 3
+  timeLimitSeconds: 0
+  files:
+  - fileName: Personaje.cs
+    conflicts:
+    - id: lvl4_nombre
+      currentCode: string clasePersonaje = "Hero"; // renombrado en main
+      incomingCode: string clasePersonaje = "Player"; // nombre antiguo
+      correctResolution: 1
+      requiredTokens: []
+      forbiddenTokens:
+      - <<<<<<<
+      - =======
+      - '>>>>>>>'
+      hint: main renombro Player a Hero. Conserva el nombre nuevo.
+      damageOnFail: 1
+      dependsOn: []
+  - fileName: Mochila.cs
+    conflicts:
+    - id: lvl4_mochila
+      currentCode: Hero dueno;
+      incomingCode: 'Player dueno; // borrar nombre viejo
+
+        int espacios =
+        20;'
+      correctResolution: 3
+      requiredTokens:
+      - Hero dueno;
+      - espacios = 20;
+      forbiddenTokens:
+      - <<<<<<<
+      - =======
+      - '>>>>>>>'
+      - <<<<<<<
+      - =======
+      - '>>>>>>>'
+      - Player
+      hint: Borra "Player dueno;" y deja solo "Hero dueno;" junto con "int espacios
+        = 20;".
+      damageOnFail: 1
+      dependsOn:
+      - lvl4_nombre
+  - fileName: Pruebas.cs
+    conflicts:
+    - id: lvl4_pruebas
+      currentCode: int vidaEsperada = 120; // buff reciente en main
+      incomingCode: int vidaEsperada = 100; // valor viejo antes del buff
+      correctResolution: 1
+      requiredTokens: []
+      forbiddenTokens:
+      - <<<<<<<
+      - =======
+      - '>>>>>>>'
+      hint: feature/inventario salio antes de subir la vida a 120 en main.
+      damageOnFail: 1
+      dependsOn:
+      - lvl4_mochila
+  preSteps:
+  - git log --oneline --graph --all
+  - git merge-base main feature/inventario   # b2c3d4e
+  tutorialLines:
+  - '// Historial divergente: ambas ramas salieron de un punto comun.'
+  - // En main se renombro Player -> Hero; feature aun usa Player.
+  - // En MERGE MANUAL, borra la linea vieja con "Player".
+  freeHints: 0
+  graph:
+    branches:
+    - name: main
+      lane: 0
+      color: {r: 0.22, g: 1, b: 0.08, a: 1}
+    - name: feature/inventario
+      lane: 1
+      color: {r: 0, g: 0.9, b: 1, a: 1}
+    commits:
+    - id: a1b2c3d
+      message: iniciar proyecto
+      branch: main
+      column: 0
+      lane: 0
+      parents: []
+      isHead: 0
+      conflictIds: []
+      revealAfter: 
+      orphanedOnWin: 0
+    - id: b2c3d4e
+      message: modelo Player
+      branch: main
+      column: 1
+      lane: 0
+      parents:
+      - a1b2c3d
+      isHead: 0
+      conflictIds: []
+      revealAfter: 
+      orphanedOnWin: 0
+    - id: c3d4e5f
+      message: renombrar Player -> Hero
+      branch: main
+      column: 2
+      lane: 0
+      parents:
+      - b2c3d4e
+      isHead: 0
+      conflictIds: []
+      revealAfter: 
+      orphanedOnWin: 0
+    - id: d4e5f6a
+      message: buff vida Hero 120
+      branch: main
+      column: 3
+      lane: 0
+      parents:
+      - c3d4e5f
+      isHead: 1
+      conflictIds: []
+      revealAfter: 
+      orphanedOnWin: 0
+    - id: e5f6a7b
+      message: crear mochila
+      branch: feature/inventario
+      column: 2
+      lane: 1
+      parents:
+      - b2c3d4e
+      isHead: 0
+      conflictIds: []
+      revealAfter: 
+      orphanedOnWin: 0
+    - id: f6a7b8c
+      message: agregar 20 espacios
+      branch: feature/inventario
+      column: 3
+      lane: 1
+      parents:
+      - e5f6a7b
+      isHead: 0
+      conflictIds: []
+      revealAfter: 
+      orphanedOnWin: 0
+    - id: a7b8c9d
+      message: pruebas inventario
+      branch: feature/inventario
+      column: 4
+      lane: 1
+      parents:
+      - f6a7b8c
+      isHead: 0
+      conflictIds: []
+      revealAfter: 
+      orphanedOnWin: 0
+    - id: 9f8e7d6
+      message: Merge feature/inventario
+      branch: main
+      column: 5
+      lane: 0
+      parents:
+      - d4e5f6a
+      - a7b8c9d
+      isHead: 0
+      conflictIds:
+      - lvl4_nombre
+      - lvl4_mochila
+      - lvl4_pruebas
+      revealAfter: 
+      orphanedOnWin: 0
